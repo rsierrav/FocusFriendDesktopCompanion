@@ -1,0 +1,20 @@
+[package]
+name = "focus-friend-companion"
+version = "0.1.7"
+description = "A lightweight companion timer for noticeable focus and break alerts."
+authors = ["Focus Friend Companion"]
+edition = "2021"
+
+[lib]
+name = "focus_friend_companion_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.6.3", features = [] }
+
+[dependencies]
+tauri = { version = "2.11.5", features = ["tray-icon"] }
+tauri-plugin-notification = "2.3.3"
+tauri-plugin-store = "2.4.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
