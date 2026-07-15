@@ -1,7 +1,8 @@
 import { emit, emitTo, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { MonitorUp, Settings, Shrink } from "lucide-react";
+import { BarChart3, Clock, MonitorUp, Settings, Shrink } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnalyticsPanel } from "./components/AnalyticsPanel";
 import { BreakReminder } from "./components/BreakReminder";
 import { DurationPresets } from "./components/DurationPresets";
 import { MiniTimer } from "./components/MiniTimer";
@@ -9,8 +10,10 @@ import { OverlayWindow } from "./components/OverlayWindow";
 import { SessionCompleteDialog } from "./components/SessionCompleteDialog";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { TimerControls } from "./components/TimerControls";
+import { TagSelector } from "./components/TagSelector";
 import { TimerDisplay } from "./components/TimerDisplay";
 import { prepareAudio, startAlarm, stopAlarm } from "./services/alarm";
+import { loadFocusHistory, saveFocusHistory } from "./services/focusHistory";
 import { notifyTimerComplete } from "./services/notifications";
 import { defaultSettings, loadBrowserSettings, loadSettings, saveSettings } from "./services/settings";
 import {
@@ -20,7 +23,7 @@ import {
   setAlwaysOnTop,
   setOverlayClickThrough
 } from "./services/tauri";
-import type { AppSettings, OverlayAction, OverlaySnapshot, TimerMode } from "./types";
+import type { AppSettings, FocusSessionRecord, OverlayAction, OverlaySnapshot, TimerMode, TimerSnapshot } from "./types";
 import { writeOverlaySnapshot } from "./utils/overlayStateBridge";
 import { minutesToMs, msToMinutes } from "./utils/time";
 import { buildOverlaySnapshot } from "./utils/timerState";
@@ -50,12 +53,32 @@ export default function App() {
   const [completionDialog, setCompletionDialog] = useState<TimerMode | null>(null);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [overlayClickThrough, setOverlayClickThroughState] = useState(false);
+  const [activeTab, setActiveTab] = useState<"timer" | "analytics">("timer");
+  const [selectedTag, setSelectedTag] = useState("");
+  const [tagFilter, setTagFilter] = useState("");
+  const [focusHistory, setFocusHistory] = useState<FocusSessionRecord[]>([]);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
 
   const handleComplete = useCallback(
-    async (mode: TimerMode) => {
+    async (mode: TimerMode, completedTimer: TimerSnapshot) => {
       setCompletionDialog(mode);
       await bringWindowToFront();
-      await startAlarm(mode, settings.alarmVolume, settings.repeatAlarmUntilDismissed);
+      if (!settings.muteNotificationSounds) {
+        await startAlarm(mode, settings.alarmVolume, settings.repeatAlarmUntilDismissed);
+      }
+
+      if (mode === "focus") {
+        setFocusHistory((current) => [
+          {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+            startedAt: completedTimer.startedAt ?? Date.now() - completedTimer.durationMs,
+            completedAt: Date.now(),
+            durationMs: completedTimer.durationMs,
+            tag: selectedTag
+          },
+          ...current
+        ]);
+      }
 
       if (settings.enableNotifications) {
         await notifyTimerComplete(
@@ -66,7 +89,13 @@ export default function App() {
         );
       }
     },
-    [settings.alarmVolume, settings.enableNotifications, settings.repeatAlarmUntilDismissed]
+    [
+      selectedTag,
+      settings.alarmVolume,
+      settings.enableNotifications,
+      settings.muteNotificationSounds,
+      settings.repeatAlarmUntilDismissed
+    ]
   );
 
   const { timer, start, pause, resume, reset, stop, switchMode } = useTimer(handleComplete);
@@ -91,6 +120,10 @@ export default function App() {
   }, [overlaySnapshot, publishOverlayState, windowLabel]);
 
   useEffect(() => {
+    loadFocusHistory().then((storedHistory) => {
+      setFocusHistory(storedHistory);
+      setHistoryLoaded(true);
+    });
     loadSettings().then((stored) => {
       setSettings(stored);
       setFocusMinutes(stored.defaultFocusMinutes);
@@ -106,6 +139,12 @@ export default function App() {
       saveSettings(settings);
     }
   }, [settings, settingsLoaded]);
+
+  useEffect(() => {
+    if (historyLoaded) {
+      saveFocusHistory(focusHistory);
+    }
+  }, [focusHistory, historyLoaded]);
 
   useEffect(() => {
     setAlwaysOnTop(miniMode && settings.enableMiniAlwaysOnTop);
@@ -223,6 +262,18 @@ export default function App() {
     setOverlayClickThrough(nextSettings.enableOverlayClickThrough);
   };
 
+  const addTag = (tag: string) => {
+    const nextTag = tag.trim();
+    if (!nextTag) {
+      return;
+    }
+    setSettings((current) => ({
+      ...current,
+      tags: current.tags.includes(nextTag) ? current.tags : [...current.tags, nextTag]
+    }));
+    setSelectedTag(nextTag);
+  };
+
   const startCurrentMode = async () => {
     await prepareAudio();
     setCompletionDialog(null);
@@ -315,7 +366,7 @@ export default function App() {
       <header className="app-header">
         <div>
           <div className="eyebrow">Focus Friend Companion</div>
-          <h1>Stop on time. Break on purpose.</h1>
+          <h1>Focus Friend Companion</h1>
         </div>
         <div className="header-actions">
           <button
@@ -349,7 +400,25 @@ export default function App() {
         </div>
       </header>
 
-      <main className="main-layout">
+      <nav className="tab-row" aria-label="Main sections">
+        <button
+          className={activeTab === "timer" ? "segment active" : "segment"}
+          onClick={() => setActiveTab("timer")}
+          type="button"
+        >
+          <Clock size={16} /> Timer
+        </button>
+        <button
+          className={activeTab === "analytics" ? "segment active" : "segment"}
+          onClick={() => setActiveTab("analytics")}
+          type="button"
+        >
+          <BarChart3 size={16} /> Analytics
+        </button>
+      </nav>
+
+      {activeTab === "timer" ? (
+        <main className="main-layout">
         <section className="primary-column">
           <TimerDisplay timer={timer} />
           <TimerControls
@@ -399,9 +468,24 @@ export default function App() {
               />
             </label>
           </section>
+          <TagSelector
+            disabled={timerIsActive}
+            selectedTag={selectedTag}
+            tags={settings.tags}
+            onAddTag={addTag}
+            onChange={setSelectedTag}
+          />
           <BreakReminder visible={timer.mode === "break"} />
         </aside>
-      </main>
+        </main>
+      ) : (
+        <AnalyticsPanel
+          history={focusHistory}
+          selectedFilter={tagFilter}
+          tags={settings.tags}
+          onFilterChange={setTagFilter}
+        />
+      )}
 
       {showSettings ? <SettingsPanel settings={settings} onChange={updateSettings} /> : null}
 

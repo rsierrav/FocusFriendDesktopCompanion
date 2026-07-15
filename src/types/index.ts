@@ -17,9 +17,19 @@ export interface AppSettings {
   alarmVolume: number;
   repeatAlarmUntilDismissed: boolean;
   enableNotifications: boolean;
+  muteNotificationSounds: boolean;
   enableMiniAlwaysOnTop: boolean;
   enableOverlayClickThrough: boolean;
   focusReminderText: string;
+  tags: string[];
+}
+
+export interface FocusSessionRecord {
+  id: string;
+  startedAt: number;
+  completedAt: number;
+  durationMs: number;
+  tag: string;
 }
 
 export interface OverlaySnapshot {

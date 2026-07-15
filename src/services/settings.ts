@@ -10,9 +10,11 @@ export const defaultSettings: AppSettings = {
   alarmVolume: 0.8,
   repeatAlarmUntilDismissed: true,
   enableNotifications: true,
+  muteNotificationSounds: false,
   enableMiniAlwaysOnTop: false,
   enableOverlayClickThrough: false,
-  focusReminderText: "Focus session complete. Stop working and take a movement break."
+  focusReminderText: "Focus session complete. Stand up, move around, and refill your water.",
+  tags: ["Work", "Personal", "Studying", "Reading"]
 };
 
 function normalizeSettings(value: unknown): AppSettings {
@@ -22,7 +24,16 @@ function normalizeSettings(value: unknown): AppSettings {
 
   return {
     ...defaultSettings,
-    ...(value as Partial<AppSettings>)
+    ...(value as Partial<AppSettings>),
+    tags: Array.isArray((value as Partial<AppSettings>).tags)
+      ? [
+          ...new Set(
+            (value as Partial<AppSettings>).tags
+              ?.filter((tag): tag is string => typeof tag === "string" && tag.trim().length > 0)
+              .map((tag) => tag.trim())
+          )
+        ]
+      : defaultSettings.tags
   };
 }
 

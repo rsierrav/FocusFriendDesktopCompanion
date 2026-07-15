@@ -9,7 +9,7 @@ import {
 
 const initialTimer: TimerSnapshot = createIdleTimer("focus", 25 * 60_000);
 
-export function useTimer(onComplete: (mode: TimerMode) => void) {
+export function useTimer(onComplete: (mode: TimerMode, timer: TimerSnapshot) => void) {
   const [timer, setTimer] = useState<TimerSnapshot>(initialTimer);
   const completedRef = useRef(false);
 
@@ -22,7 +22,7 @@ export function useTimer(onComplete: (mode: TimerMode) => void) {
       const remainingMs = Math.max(0, current.endAt - Date.now());
       if (remainingMs === 0 && !completedRef.current) {
         completedRef.current = true;
-        window.setTimeout(() => onComplete(current.mode), 0);
+        window.setTimeout(() => onComplete(current.mode, current), 0);
         return {
           ...current,
           status: "complete",
