@@ -24,12 +24,14 @@ async function transpile(sourcePath, outputName) {
 try {
   await transpile("src/types/index.ts", "types.mjs");
   const timerStatePath = await transpile("src/utils/timerState.ts", "timerState.mjs");
+  const focusSessionRecordPath = await transpile("src/utils/focusSessionRecord.ts", "focusSessionRecord.mjs");
   const {
     buildOverlaySnapshot,
     pauseTimerSession,
     resumeTimerSession,
     startTimerSession
   } = await import(`file:///${timerStatePath.replaceAll("\\", "/")}`);
+  const { createFocusSessionRecord } = await import(`file:///${focusSessionRecordPath.replaceAll("\\", "/")}`);
 
   const now = 1_700_000_000_000;
   const customDurationMs = 7 * 60_000;
@@ -54,6 +56,18 @@ try {
   const resumed = resumeTimerSession(paused, now + 180_000);
   assert.equal(resumed.durationMs, 420_000);
   assert.equal(resumed.endAt, now + 480_000);
+
+  const completedFocusRecord = createFocusSessionRecord("focus", running, "Writing", now + customDurationMs);
+  assert.ok(completedFocusRecord);
+  assert.equal(completedFocusRecord.tag, "Writing");
+  assert.equal(completedFocusRecord.startedAt, now);
+  assert.equal(completedFocusRecord.completedAt, now + customDurationMs);
+  assert.equal(completedFocusRecord.durationMs, customDurationMs);
+
+  assert.equal(createFocusSessionRecord("break", startTimerSession("break", 5 * 60_000, now), "Break", now + 300_000), null);
+  assert.equal(createFocusSessionRecord("focus", paused, "Paused", now + 300_000), null);
+  assert.equal(createFocusSessionRecord("focus", { ...running, status: "idle" }, "Cancelled", now + 300_000), null);
+  assert.equal(createFocusSessionRecord("focus", { ...running, status: "complete" }, "Already complete", now + 300_000), null);
 
   console.log("timer-state tests passed");
 } finally {

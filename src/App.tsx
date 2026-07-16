@@ -25,6 +25,7 @@ import {
 } from "./services/tauri";
 import type { AppSettings, FocusSessionRecord, OverlayAction, OverlaySnapshot, TimerMode, TimerSnapshot } from "./types";
 import { writeOverlaySnapshot } from "./utils/overlayStateBridge";
+import { createFocusSessionRecord } from "./utils/focusSessionRecord";
 import { minutesToMs, msToMinutes } from "./utils/time";
 import { buildOverlaySnapshot } from "./utils/timerState";
 import { useTimer } from "./hooks/useTimer";
@@ -67,17 +68,9 @@ export default function App() {
         await startAlarm(mode, settings.alarmVolume, settings.repeatAlarmUntilDismissed);
       }
 
-      if (mode === "focus") {
-        setFocusHistory((current) => [
-          {
-            id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-            startedAt: completedTimer.startedAt ?? Date.now() - completedTimer.durationMs,
-            completedAt: Date.now(),
-            durationMs: completedTimer.durationMs,
-            tag: selectedTag
-          },
-          ...current
-        ]);
+      const completedFocusRecord = createFocusSessionRecord(mode, completedTimer, selectedTag);
+      if (completedFocusRecord) {
+        setFocusHistory((current) => [completedFocusRecord, ...current]);
       }
 
       if (settings.enableNotifications) {
@@ -281,6 +274,12 @@ export default function App() {
     }));
     setSelectedTag((current) => (current === tag ? "" : current));
     setTagFilter((current) => (current === tag ? "" : current));
+  };
+
+  const updateHistorySessionTag = (sessionId: string, tag: string) => {
+    setFocusHistory((current) =>
+      current.map((session) => (session.id === sessionId ? { ...session, tag } : session))
+    );
   };
 
   const startCurrentMode = async () => {
@@ -491,6 +490,7 @@ export default function App() {
           selectedFilter={tagFilter}
           tags={settings.tags}
           onFilterChange={setTagFilter}
+          onUpdateSessionTag={updateHistorySessionTag}
         />
       )}
 
