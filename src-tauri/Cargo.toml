@@ -1,6 +1,6 @@
 [package]
 name = "focus-friend-companion"
-version = "0.1.7"
+version = "0.2.0"
 description = "A lightweight companion timer for noticeable focus and break alerts."
 authors = ["Focus Friend Companion"]
 edition = "2021"
