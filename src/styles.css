@@ -648,3 +648,187 @@ select {
   color: #fffdf7;
   background: #8d4b3a;
 }
+
+.range-toolbar {
+  display: grid;
+  gap: 12px;
+}
+
+.range-segments,
+.period-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.range-segments {
+  width: fit-content;
+  padding: 5px;
+  border-radius: 8px;
+  background: #eadfc9;
+}
+
+.period-controls strong {
+  color: #20362d;
+  min-width: 180px;
+  text-align: center;
+}
+
+.time-axis {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  color: #53635d;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.time-axis span:not(:first-child):not(:last-child) {
+  text-align: center;
+}
+
+.time-axis span:last-child {
+  text-align: right;
+}
+
+.day-chart {
+  display: grid;
+  gap: 10px;
+}
+
+.timeline-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 72px;
+  align-items: center;
+  gap: 10px;
+  color: #33433c;
+  font-weight: 750;
+}
+
+.timeline-track {
+  position: relative;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, rgba(83, 99, 93, 0.15) 1px, transparent 1px) 0 0 / 25% 100%,
+    #eadfc9;
+}
+
+.timeline-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 6px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #24745a, #d06f46);
+}
+
+.history-item label {
+  display: grid;
+  gap: 5px;
+  color: #53635d;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.history-item select {
+  min-height: 36px;
+}
+
+@media (max-width: 720px) {
+  .analytics-header,
+  .period-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .analytics-header label,
+  .period-controls strong {
+    min-width: 0;
+    text-align: left;
+  }
+
+  .bar-row,
+  .history-item,
+  .timeline-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.analytics-section {
+  display: grid;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.graph-help {
+  margin: -4px 0 0;
+  color: #53635d;
+  font-weight: 700;
+}
+
+.time-graph,
+.tag-summary {
+  display: grid;
+  gap: 10px;
+}
+
+.analytics-svg {
+  width: 100%;
+  min-height: 280px;
+  border: 1px solid rgba(59, 72, 65, 0.12);
+  border-radius: 8px;
+  background: #fffdf7;
+  overflow: visible;
+}
+
+.graph-axis {
+  stroke: #32463d;
+  stroke-width: 2;
+}
+
+.graph-grid {
+  stroke: rgba(83, 99, 93, 0.18);
+  stroke-width: 1;
+}
+
+.graph-bar {
+  fill: #24745a;
+  transition: fill 120ms ease, opacity 120ms ease;
+}
+
+.graph-bar:hover {
+  fill: #d06f46;
+  opacity: 0.9;
+}
+
+.graph-label {
+  fill: #53635d;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.graph-axis-title {
+  fill: #20362d;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.history-list::before {
+  content: "Completed sessions";
+  color: #5c756c;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.history-item {
+  grid-template-columns: 110px 90px 80px minmax(0, 1fr);
+}
+
+@media (max-width: 720px) {
+  .analytics-svg {
+    min-height: 240px;
+  }
+}
