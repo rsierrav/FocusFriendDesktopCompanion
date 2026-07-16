@@ -63,6 +63,14 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
         </label>
         <label>
           <input
+            checked={settings.muteNotificationSounds}
+            type="checkbox"
+            onChange={(event) => update("muteNotificationSounds", event.target.checked)}
+          />
+          Mute notification sounds
+        </label>
+        <label>
+          <input
             checked={settings.enableMiniAlwaysOnTop}
             type="checkbox"
             onChange={(event) => update("enableMiniAlwaysOnTop", event.target.checked)}

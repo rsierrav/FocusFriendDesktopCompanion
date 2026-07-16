@@ -163,6 +163,19 @@ export function OverlayWindow({ initialSnapshot }: OverlayWindowProps) {
       ? modeLabel
       : timer.status
     : "No active timer";
+  const overlayMessage = !hasReceivedState
+    ? "Loading timer state..."
+    : !timerIsActive
+      ? "No active timer"
+      : timer.status === "complete"
+        ? timer.mode === "focus"
+          ? snapshot.focusReminderText
+          : "Break complete."
+        : timer.status === "paused"
+          ? `${modeLabel} paused.`
+          : timer.mode === "focus"
+            ? "Focus in progress."
+            : "Take your movement break.";
 
   return (
     <main className="overlay-shell">
@@ -195,13 +208,7 @@ export function OverlayWindow({ initialSnapshot }: OverlayWindowProps) {
         </div>
 
         <div className="overlay-message" data-tauri-drag-region>
-          {!hasReceivedState
-            ? "Loading timer state..."
-            : !timerIsActive
-              ? "No active timer"
-              : timer.mode === "focus"
-                ? snapshot.focusReminderText
-                : "Take your movement break."}
+          {overlayMessage}
         </div>
 
         <div className="overlay-actions">
