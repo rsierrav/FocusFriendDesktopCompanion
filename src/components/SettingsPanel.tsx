@@ -1,3 +1,4 @@
+import { Volume2, VolumeX } from "lucide-react";
 import type { AppSettings } from "../types";
 
 interface SettingsPanelProps {
@@ -8,6 +9,10 @@ interface SettingsPanelProps {
 export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
   const update = <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
     onChange({ ...settings, [key]: value });
+  };
+
+  const toggleMute = () => {
+    update("muteNotificationSounds", !settings.muteNotificationSounds);
   };
 
   return (
@@ -34,14 +39,26 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
         </label>
         <label>
           Alarm volume
-          <input
-            max={1}
-            min={0}
-            step={0.05}
-            type="range"
-            value={settings.alarmVolume}
-            onChange={(event) => update("alarmVolume", Number(event.target.value))}
-          />
+          <div className="volume-control-row">
+            <button
+              aria-label={settings.muteNotificationSounds ? "Unmute notification sounds" : "Mute notification sounds"}
+              className={settings.muteNotificationSounds ? "icon-button muted" : "icon-button"}
+              onClick={toggleMute}
+              title={settings.muteNotificationSounds ? "Unmute notification sounds" : "Mute notification sounds"}
+              type="button"
+            >
+              {settings.muteNotificationSounds ? <VolumeX size={19} /> : <Volume2 size={19} />}
+            </button>
+            <input
+              aria-label="Alarm volume"
+              max={1}
+              min={0}
+              step={0.05}
+              type="range"
+              value={settings.alarmVolume}
+              onChange={(event) => update("alarmVolume", Number(event.target.value))}
+            />
+          </div>
         </label>
       </div>
       <div className="toggle-list">
