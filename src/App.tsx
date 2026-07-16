@@ -274,6 +274,15 @@ export default function App() {
     setSelectedTag(nextTag);
   };
 
+  const deleteTag = (tag: string) => {
+    setSettings((current) => ({
+      ...current,
+      tags: current.tags.filter((existingTag) => existingTag !== tag)
+    }));
+    setSelectedTag((current) => (current === tag ? "" : current));
+    setTagFilter((current) => (current === tag ? "" : current));
+  };
+
   const startCurrentMode = async () => {
     await prepareAudio();
     setCompletionDialog(null);
@@ -364,10 +373,7 @@ export default function App() {
   return (
     <div className={appClassName}>
       <header className="app-header">
-        <div>
-          <div className="eyebrow">Focus Friend Companion</div>
-          <h1>Focus Friend Companion</h1>
-        </div>
+        <div className="header-empty" aria-hidden="true" />
         <div className="header-actions">
           <button
             aria-label="Mini timer"
@@ -474,6 +480,7 @@ export default function App() {
             tags={settings.tags}
             onAddTag={addTag}
             onChange={setSelectedTag}
+            onDeleteTag={deleteTag}
           />
           <BreakReminder visible={timer.mode === "break"} />
         </aside>
